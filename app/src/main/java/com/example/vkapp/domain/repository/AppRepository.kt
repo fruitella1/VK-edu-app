@@ -14,4 +14,6 @@ interface AppRepository {
     fun observeAppDetails(id: String): Flow<AppInfo?>
 
     suspend fun toggleWishList(id: String)
+
+    fun observeWishlist(): Flow<List<AppInfo>>
 }

@@ -13,4 +13,6 @@
     <string name="installed_app">Installed</string>
     <string name="install_in_progress">Installing ${installState.progress}% · Cancel</string>
     <string name="app_not_found">App not found</string>
+    <string name="wishlist_title"> Wishlist</string>
+    <string name="catalog_tab">Catalog</string>
 </resources>

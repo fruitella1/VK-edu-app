@@ -23,4 +23,9 @@ interface AppDao {
     WHERE id = :id
 """)
     suspend fun toggleWishlist(id: String)
+
+    @Query("SELECT * FROM app_table WHERE isInWishlist = 1 ORDER BY name, id")
+    fun observeWishlist(): Flow<List<AppEntity>>
+
+
 }

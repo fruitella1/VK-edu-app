@@ -56,4 +56,9 @@ class AppRepositoryImpl @Inject constructor(
     override suspend fun toggleWishList(id: String) {
         appDao.toggleWishlist(id)
     }
+
+    override fun observeWishlist(): Flow<List<AppInfo>> =
+        appDao.observeWishlist().map { entities ->
+            entities.map { it.toDomain() }
+        }
 }

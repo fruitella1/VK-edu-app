@@ -7,4 +7,5 @@ data class AppInfo(
     val iconUrl: String,
     val category: String,
     val isInWishList: Boolean = false,
+    val isInstalled: Boolean = false,
 )

@@ -61,4 +61,13 @@ class AppRepositoryImpl @Inject constructor(
         appDao.observeWishlist().map { entities ->
             entities.map { it.toDomain() }
         }
+
+    override fun observeInstalledApps(): Flow<List<AppInfo>> =
+        appDao.observeInstalledApps().map { entities ->
+            entities.map { it.toDomain() }
+        }
+
+    override suspend fun setInstalled(id: String, isInstalled: Boolean) {
+        appDao.setInstalled(id, isInstalled)
+    }
 }

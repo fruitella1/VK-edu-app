@@ -25,11 +25,13 @@ import androidx.navigation.navArgument
 import com.example.vkapp.R
 import com.example.vkapp.presentation.screens.AppCardScreen
 import com.example.vkapp.presentation.screens.AppListScreen
+import com.example.vkapp.presentation.screens.InstalledAppsScreen
 import com.example.vkapp.presentation.screens.WishlistScreen
 import com.example.vkapp.presentation.state.AppDetailsUiState
 import com.example.vkapp.presentation.state.AppListUiState
 import com.example.vkapp.presentation.viewmodel.AppCardViewModel
 import com.example.vkapp.presentation.viewmodel.AppListViewModel
+import com.example.vkapp.presentation.viewmodel.InstalledAppsViewModel
 import com.example.vkapp.presentation.viewmodel.WishlistViewModel
 
 @Composable
@@ -38,6 +40,10 @@ fun AppNavigation(viewModel: AppListViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
+
+    fun openAppCard(appId: String) {
+        navController.navigate("$APP_CARD_SCREEN/${Uri.encode(appId)}")
+    }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -62,12 +68,17 @@ fun AppNavigation(viewModel: AppListViewModel) {
                             ?.getOrNull(index)
 
                         if (app != null) {
-                            navController.navigate("$APP_CARD_SCREEN/${Uri.encode(app.id)}")
+                            openAppCard(app.id)
                         }
                     },
-                    state = state,
-                    events = viewModel.events,
                     onToolBarClick = viewModel::onToolBarClick,
+                    onInstalledAppsClick = {
+                        navController.navigate(INSTALLED_APPS_SCREEN) {
+                            launchSingleTop = true
+                        }
+                    },
+                    events = viewModel.events,
+                    state = state,
                 )
             }
 
@@ -77,10 +88,21 @@ fun AppNavigation(viewModel: AppListViewModel) {
 
                 WishlistScreen(
                     appList = wishlistApps,
-                    onAppClick = { appId ->
-                        navController.navigate("$APP_CARD_SCREEN/${Uri.encode(appId)}")
-                    },
+                    onAppClick = ::openAppCard,
                     ratings = (state as? AppListUiState.Success)?.ratings.orEmpty(),
+                )
+            }
+
+            composable(route = INSTALLED_APPS_SCREEN) { installedAppsEntry ->
+                val installedAppsViewModel: InstalledAppsViewModel =
+                    hiltViewModel(installedAppsEntry)
+                val installedApps by installedAppsViewModel.apps.collectAsStateWithLifecycle()
+
+                InstalledAppsScreen(
+                    apps = installedApps,
+                    onAppClick = ::openAppCard,
+                    onUninstallClick = installedAppsViewModel::onUninstallClick,
+                    onBackClick = { navController.popBackStack() },
                 )
             }
 
@@ -101,7 +123,8 @@ fun AppNavigation(viewModel: AppListViewModel) {
                     contentAlignment = Alignment.Center,
                 ) {
                     when (val details = appDetails) {
-                        AppDetailsUiState.Loading -> CircularProgressIndicator()
+                        AppDetailsUiState.Loading ->
+                            CircularProgressIndicator()
 
                         AppDetailsUiState.NotFound ->
                             Text(stringResource(R.string.app_not_found))
@@ -109,15 +132,16 @@ fun AppNavigation(viewModel: AppListViewModel) {
                         AppDetailsUiState.Error ->
                             Text(stringResource(R.string.error_message))
 
-                        is AppDetailsUiState.Content -> AppCardScreen(
-                            appList = (state as? AppListUiState.Success)?.apps.orEmpty(),
-                            appInfo = details.app,
-                            installState = installState,
-                            onInstallClick = appCardViewModel::onInstallClick,
-                            onBackClick = { navController.popBackStack() },
-                            onShowCaseClick = { navController.popBackStack() },
-                            onWishListClick = appCardViewModel::onWishListClick,
-                        )
+                        is AppDetailsUiState.Content ->
+                            AppCardScreen(
+                                appList = (state as? AppListUiState.Success)?.apps.orEmpty(),
+                                appInfo = details.app,
+                                installState = installState,
+                                onInstallClick = appCardViewModel::onInstallClick,
+                                onBackClick = { navController.popBackStack() },
+                                onShowCaseClick = { navController.popBackStack() },
+                                onWishListClick = appCardViewModel::onWishListClick,
+                            )
                     }
                 }
             }
@@ -127,6 +151,7 @@ fun AppNavigation(viewModel: AppListViewModel) {
 
 internal const val APP_LIST_SCREEN = "AppListScreen"
 internal const val WISHLIST_SCREEN = "WishlistScreen"
+private const val INSTALLED_APPS_SCREEN = "InstalledAppsScreen"
 private const val APP_CARD_SCREEN = "AppCardScreen"
 private const val APP_ID = "appId"
 private const val APP_CARD_SCREEN_ROUTE = "$APP_CARD_SCREEN/{$APP_ID}"

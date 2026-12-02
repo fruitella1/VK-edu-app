@@ -12,8 +12,12 @@
     <string name="add_to_wishlist">Добавить в понравившиеся</string>
     <string name="not_installed_app">Установить</string>
     <string name="installed_app">Установленно</string>
-    <string name="install_in_progress">Установка ${installState.progress}% · Отменить</string>
     <string name="app_not_found">Приложение не найденно</string>
     <string name="wishlist_title"> Понравившиеся</string>
     <string name="catalog_tab">Каталог</string>
+    <string name="installed_apps_title">Мои приложения</string>
+    <string name="installed_apps_empty">Пока нет установленных приложений</string>
+    <string name="uninstall_app">Удалить %1$s</string>
+    <string name="install_in_progress">Установка %1$d%% · Отменить</string>
+    <string name="install_finishing">Завершение установки…</string>
 </resources>

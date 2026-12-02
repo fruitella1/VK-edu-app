@@ -27,5 +27,9 @@ interface AppDao {
     @Query("SELECT * FROM app_table WHERE isInWishlist = 1 ORDER BY name, id")
     fun observeWishlist(): Flow<List<AppEntity>>
 
+    @Query("SELECT * FROM app_table WHERE isInstalled = 1 ORDER BY name, id")
+    fun observeInstalledApps(): Flow<List<AppEntity>>
 
+    @Query("UPDATE app_table SET isInstalled = :isInstalled WHERE id = :id")
+    suspend fun setInstalled(id: String, isInstalled: Boolean)
 }

@@ -14,7 +14,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.Button
@@ -59,45 +59,42 @@ fun AppCardScreen(
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
                         Icon(
-                            imageVector = Icons.Default.ArrowBack,
-                            contentDescription = stringResource(R.string.back)
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.back),
                         )
                     }
                 },
                 actions = {
                     IconButton(onClick = onWishListClick) {
-                        if (appInfo.isInWishList) {
-                            Icon(
-                                imageVector = Icons.Filled.Favorite,
-                                contentDescription = stringResource(R.string.add_to_wishlist)
-                            )
-                        } else {
-                            Icon(
-                                imageVector = Icons.Outlined.FavoriteBorder,
-                                contentDescription = stringResource(R.string.add_to_wishlist)
-                            )
-                        }
+                        Icon(
+                            imageVector = if (appInfo.isInWishList) {
+                                Icons.Filled.Favorite
+                            } else {
+                                Icons.Outlined.FavoriteBorder
+                            },
+                            contentDescription = stringResource(R.string.add_to_wishlist),
+                        )
                     }
-                }
+                },
             )
-        }
+        },
     ) { paddingValues ->
         Column(
             modifier = Modifier
                 .padding(paddingValues)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             AppCard(
                 app = appInfo,
                 installState = installState,
-                onInstallClick = onInstallClick
+                onInstallClick = onInstallClick,
             )
 
             AppListShowCase(
                 appList = appList,
-                onAppClick = { clicked -> onShowCaseClick(clicked) }
+                onAppClick = onShowCaseClick,
             )
         }
     }
@@ -106,29 +103,30 @@ fun AppCardScreen(
 @Composable
 fun AppListShowCase(
     appList: List<AppInfo>,
-    onAppClick: (AppInfo) -> Unit = {}
+    onAppClick: (AppInfo) -> Unit = {},
 ) {
-
     val chunks = appList.chunked(3)
-
-    val pagerState = rememberPagerState(initialPage = 0, pageCount = { chunks.size })
+    val pagerState = rememberPagerState(pageCount = { chunks.size })
 
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(
-            stringResource(R.string.showcase),
+            text = stringResource(R.string.showcase),
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
-            fontSize = 20.sp
+            fontSize = 20.sp,
         )
 
         HorizontalPager(
             state = pagerState,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
         ) { page ->
-            ShowCaseItem(onAppClick, chunks[page])
+            ShowCaseItem(
+                onClick = onAppClick,
+                chunk = chunks[page],
+            )
         }
     }
 }
@@ -136,12 +134,11 @@ fun AppListShowCase(
 @Composable
 fun ShowCaseItem(
     onClick: (AppInfo) -> Unit,
-    chunk: List<AppInfo>
+    chunk: List<AppInfo>,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
-        chunk.forEach { it ->
-            AppListItem(onClick, it)
-
+        chunk.forEach { app ->
+            AppListItem(onClick = onClick, app = app)
             Spacer(modifier = Modifier.height(8.dp))
         }
     }
@@ -151,36 +148,36 @@ fun ShowCaseItem(
 fun AppCard(
     app: AppInfo,
     installState: InstallState,
-    onInstallClick: () -> Unit
+    onInstallClick: () -> Unit,
 ) {
     ElevatedCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(8.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 AsyncImage(
                     model = app.iconUrl,
                     contentDescription = app.description,
                     modifier = Modifier.size(64.dp),
-                    contentScale = ContentScale.Crop
+                    contentScale = ContentScale.Crop,
                 )
 
                 Spacer(modifier = Modifier.width(14.dp))
 
-                Column(Modifier.weight(1f)) {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        app.name,
+                        text = app.name,
                         fontWeight = FontWeight.Medium,
-                        style = MaterialTheme.typography.titleMedium
+                        style = MaterialTheme.typography.titleMedium,
                     )
 
                     Spacer(modifier = Modifier.height(4.dp))
 
                     Text(
-                        app.category,
+                        text = app.category,
                         fontWeight = FontWeight.Light,
-                        style = MaterialTheme.typography.bodySmall
+                        style = MaterialTheme.typography.bodySmall,
                     )
                 }
             }
@@ -188,28 +185,43 @@ fun AppCard(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                app.description,
+                text = app.description,
                 fontWeight = FontWeight.Light,
-                style = MaterialTheme.typography.bodyMedium
+                style = MaterialTheme.typography.bodyMedium,
             )
 
             Spacer(modifier = Modifier.height(12.dp))
 
-
             Button(
                 onClick = onInstallClick,
                 modifier = Modifier.fillMaxWidth(),
-                enabled = installState !is InstallState.Installed
+                enabled = when (installState) {
+                    InstallState.NotInstalled -> true
+                    is InstallState.Installing -> installState.progress < 100
+                    InstallState.Installed -> false
+                },
             ) {
                 Text(
                     text = when (installState) {
-                        is InstallState.NotInstalled -> stringResource(R.string.not_installed_app)
-                        is InstallState.Installing -> stringResource(R.string.install_in_progress)
-                        is InstallState.Installed -> stringResource(R.string.installed_app)
-                    }
+                        InstallState.NotInstalled ->
+                            stringResource(R.string.not_installed_app)
+
+                        is InstallState.Installing -> {
+                            if (installState.progress == 100) {
+                                stringResource(R.string.install_finishing)
+                            } else {
+                                stringResource(
+                                    R.string.install_in_progress,
+                                    installState.progress,
+                                )
+                            }
+                        }
+
+                        InstallState.Installed ->
+                            stringResource(R.string.installed_app)
+                    },
                 )
             }
-
         }
     }
 }

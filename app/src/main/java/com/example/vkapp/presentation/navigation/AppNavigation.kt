@@ -11,6 +11,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -40,6 +41,15 @@ fun AppNavigation(viewModel: AppListViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
+
+    val installedAppsViewModel: InstalledAppsViewModel = hiltViewModel()
+    val installedApps by installedAppsViewModel.apps.collectAsStateWithLifecycle()
+    val installationProgress by
+    installedAppsViewModel.installationProgress.collectAsStateWithLifecycle()
+
+    val installedAppIds = remember(installedApps) {
+        installedApps.map { it.id }.toSet()
+    }
 
     fun openAppCard(appId: String) {
         navController.navigate("$APP_CARD_SCREEN/${Uri.encode(appId)}")
@@ -79,6 +89,10 @@ fun AppNavigation(viewModel: AppListViewModel) {
                     },
                     events = viewModel.events,
                     state = state,
+                    installedAppIds = installedAppIds,
+                    installationProgress = installationProgress,
+                    onInstallClick = installedAppsViewModel::onInstallClick,
+                    onUninstallClick = installedAppsViewModel::onUninstallClick,
                 )
             }
 
@@ -93,11 +107,7 @@ fun AppNavigation(viewModel: AppListViewModel) {
                 )
             }
 
-            composable(route = INSTALLED_APPS_SCREEN) { installedAppsEntry ->
-                val installedAppsViewModel: InstalledAppsViewModel =
-                    hiltViewModel(installedAppsEntry)
-                val installedApps by installedAppsViewModel.apps.collectAsStateWithLifecycle()
-
+            composable(route = INSTALLED_APPS_SCREEN) {
                 InstalledAppsScreen(
                     apps = installedApps,
                     onAppClick = ::openAppCard,
@@ -123,8 +133,7 @@ fun AppNavigation(viewModel: AppListViewModel) {
                     contentAlignment = Alignment.Center,
                 ) {
                     when (val details = appDetails) {
-                        AppDetailsUiState.Loading ->
-                            CircularProgressIndicator()
+                        AppDetailsUiState.Loading -> CircularProgressIndicator()
 
                         AppDetailsUiState.NotFound ->
                             Text(stringResource(R.string.app_not_found))
@@ -132,16 +141,15 @@ fun AppNavigation(viewModel: AppListViewModel) {
                         AppDetailsUiState.Error ->
                             Text(stringResource(R.string.error_message))
 
-                        is AppDetailsUiState.Content ->
-                            AppCardScreen(
-                                appList = (state as? AppListUiState.Success)?.apps.orEmpty(),
-                                appInfo = details.app,
-                                installState = installState,
-                                onInstallClick = appCardViewModel::onInstallClick,
-                                onBackClick = { navController.popBackStack() },
-                                onShowCaseClick = { navController.popBackStack() },
-                                onWishListClick = appCardViewModel::onWishListClick,
-                            )
+                        is AppDetailsUiState.Content -> AppCardScreen(
+                            appList = (state as? AppListUiState.Success)?.apps.orEmpty(),
+                            appInfo = details.app,
+                            installState = installState,
+                            onInstallClick = appCardViewModel::onInstallClick,
+                            onBackClick = { navController.popBackStack() },
+                            onShowCaseClick = { navController.popBackStack() },
+                            onWishListClick = appCardViewModel::onWishListClick,
+                        )
                     }
                 }
             }

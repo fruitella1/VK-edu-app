@@ -6,8 +6,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -17,6 +19,10 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.HourglassEmpty
 import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -52,11 +58,15 @@ fun AppListScreen(
     onInstalledAppsClick: () -> Unit,
     events: Flow<AppListEvent>,
     state: AppListUiState,
+    installedAppIds: Set<String>,
+    installationProgress: Map<String, Int>,
+    onInstallClick: (String) -> Unit,
+    onUninstallClick: (String) -> Unit,
 ) {
     val snackBarHostState = remember { SnackbarHostState() }
     val snackBarText = stringResource(R.string.snack_bar_text)
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(events, snackBarText) {
         events.collect {
             snackBarHostState.showSnackbar(snackBarText)
         }
@@ -82,9 +92,7 @@ fun AppListScreen(
                     IconButton(onClick = onInstalledAppsClick) {
                         Icon(
                             imageVector = Icons.Filled.Apps,
-                            contentDescription = stringResource(
-                                R.string.installed_apps_title,
-                            ),
+                            contentDescription = stringResource(R.string.installed_apps_title),
                         )
                     }
                 },
@@ -107,11 +115,65 @@ fun AppListScreen(
                     contentPadding = PaddingValues(12.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    itemsIndexed(state.apps) { index, item ->
+                    itemsIndexed(state.apps, key = { _, app -> app.id }) { index, app ->
+                        val progress = installationProgress[app.id]
+                        val canUninstall = progress == null && app.id in installedAppIds
+
                         AppListItem(
                             onClick = { onAppClick(index) },
-                            app = item,
-                            rating = state.ratings[item.id],
+                            app = app,
+                            rating = state.ratings[app.id],
+                            action = {
+                                val icon = when {
+                                    progress == 100 -> Icons.Filled.HourglassEmpty
+                                    progress != null -> Icons.Filled.Close
+                                    canUninstall -> Icons.Filled.Delete
+                                    else -> Icons.Filled.Download
+                                }
+
+                                val description = when {
+                                    progress == 100 ->
+                                        stringResource(R.string.install_finishing)
+
+                                    progress != null ->
+                                        stringResource(R.string.install_in_progress, progress)
+
+                                    canUninstall ->
+                                        stringResource(R.string.uninstall_app, app.name)
+
+                                    else ->
+                                        stringResource(R.string.not_installed_app)
+                                }
+
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.End,
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    if (progress != null && progress < 100) {
+                                        Text(
+                                            text = "$progress%",
+                                            style = MaterialTheme.typography.labelMedium,
+                                        )
+                                    }
+
+                                    IconButton(
+                                        enabled = progress != 100,
+                                        onClick = {
+                                            if (canUninstall) {
+                                                onUninstallClick(app.id)
+                                            } else {
+                                                onInstallClick(app.id)
+                                            }
+                                        },
+                                    ) {
+                                        Icon(
+                                            imageVector = icon,
+                                            contentDescription = description,
+                                        )
+                                    }
+                                }
+                            },
                         )
                     }
                 }
@@ -133,12 +195,8 @@ fun AppListScreen(
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-
                         Spacer(modifier = Modifier.height(16.dp))
-
-                        LinearProgressIndicator(
-                            modifier = Modifier.width(200.dp),
-                        )
+                        LinearProgressIndicator(modifier = Modifier.width(200.dp))
                     }
                 }
             }

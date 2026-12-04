@@ -12,6 +12,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -27,8 +28,10 @@ class AppInstallManager @Inject constructor(
     private val jobs = mutableMapOf<String, Job>()
     private val progressByApp = MutableStateFlow<Map<String, Int>>(emptyMap())
 
+    val installationProgress = progressByApp.asStateFlow()
+
     fun observeProgress(appId: String): Flow<Int?> =
-        progressByApp
+        installationProgress
             .map { it[appId] }
             .distinctUntilChanged()
 

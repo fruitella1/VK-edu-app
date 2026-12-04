@@ -33,6 +33,7 @@ fun AppEntity.toDomain(): AppInfo {
         iconUrl = iconUrl,
         category = category,
         isInWishList = isInWishlist,
+        isInstalled = this.isInstalled,
     )
 }
 
@@ -44,5 +45,6 @@ fun AppInfo.toEntity(): AppEntity {
         iconUrl = iconUrl,
         category = category,
         isInWishlist = this.isInWishList,
+        isInstalled = this.isInstalled,
     )
 }

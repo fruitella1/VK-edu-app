@@ -11,6 +11,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -25,11 +26,13 @@ import androidx.navigation.navArgument
 import com.example.vkapp.R
 import com.example.vkapp.presentation.screens.AppCardScreen
 import com.example.vkapp.presentation.screens.AppListScreen
+import com.example.vkapp.presentation.screens.InstalledAppsScreen
 import com.example.vkapp.presentation.screens.WishlistScreen
 import com.example.vkapp.presentation.state.AppDetailsUiState
 import com.example.vkapp.presentation.state.AppListUiState
 import com.example.vkapp.presentation.viewmodel.AppCardViewModel
 import com.example.vkapp.presentation.viewmodel.AppListViewModel
+import com.example.vkapp.presentation.viewmodel.InstalledAppsViewModel
 import com.example.vkapp.presentation.viewmodel.WishlistViewModel
 
 @Composable
@@ -38,6 +41,19 @@ fun AppNavigation(viewModel: AppListViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
+
+    val installedAppsViewModel: InstalledAppsViewModel = hiltViewModel()
+    val installedApps by installedAppsViewModel.apps.collectAsStateWithLifecycle()
+    val installationProgress by
+    installedAppsViewModel.installationProgress.collectAsStateWithLifecycle()
+
+    val installedAppIds = remember(installedApps) {
+        installedApps.map { it.id }.toSet()
+    }
+
+    fun openAppCard(appId: String) {
+        navController.navigate("$APP_CARD_SCREEN/${Uri.encode(appId)}")
+    }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -62,12 +78,21 @@ fun AppNavigation(viewModel: AppListViewModel) {
                             ?.getOrNull(index)
 
                         if (app != null) {
-                            navController.navigate("$APP_CARD_SCREEN/${Uri.encode(app.id)}")
+                            openAppCard(app.id)
                         }
                     },
-                    state = state,
-                    events = viewModel.events,
                     onToolBarClick = viewModel::onToolBarClick,
+                    onInstalledAppsClick = {
+                        navController.navigate(INSTALLED_APPS_SCREEN) {
+                            launchSingleTop = true
+                        }
+                    },
+                    events = viewModel.events,
+                    state = state,
+                    installedAppIds = installedAppIds,
+                    installationProgress = installationProgress,
+                    onInstallClick = installedAppsViewModel::onInstallClick,
+                    onUninstallClick = installedAppsViewModel::onUninstallClick,
                 )
             }
 
@@ -77,10 +102,17 @@ fun AppNavigation(viewModel: AppListViewModel) {
 
                 WishlistScreen(
                     appList = wishlistApps,
-                    onAppClick = { appId ->
-                        navController.navigate("$APP_CARD_SCREEN/${Uri.encode(appId)}")
-                    },
+                    onAppClick = ::openAppCard,
                     ratings = (state as? AppListUiState.Success)?.ratings.orEmpty(),
+                )
+            }
+
+            composable(route = INSTALLED_APPS_SCREEN) {
+                InstalledAppsScreen(
+                    apps = installedApps,
+                    onAppClick = ::openAppCard,
+                    onUninstallClick = installedAppsViewModel::onUninstallClick,
+                    onBackClick = { navController.popBackStack() },
                 )
             }
 
@@ -127,6 +159,7 @@ fun AppNavigation(viewModel: AppListViewModel) {
 
 internal const val APP_LIST_SCREEN = "AppListScreen"
 internal const val WISHLIST_SCREEN = "WishlistScreen"
+private const val INSTALLED_APPS_SCREEN = "InstalledAppsScreen"
 private const val APP_CARD_SCREEN = "AppCardScreen"
 private const val APP_ID = "appId"
 private const val APP_CARD_SCREEN_ROUTE = "$APP_CARD_SCREEN/{$APP_ID}"

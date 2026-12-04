@@ -11,8 +11,12 @@
     <string name="add_to_wishlist">Add to wishlist</string>
     <string name="not_installed_app">Install</string>
     <string name="installed_app">Installed</string>
-    <string name="install_in_progress">Installing ${installState.progress}% · Cancel</string>
     <string name="app_not_found">App not found</string>
     <string name="wishlist_title"> Wishlist</string>
     <string name="catalog_tab">Catalog</string>
+    <string name="installed_apps_title">My apps</string>
+    <string name="installed_apps_empty">No installed apps yet</string>
+    <string name="uninstall_app">Uninstall %1$s</string>
+    <string name="install_in_progress">Installing %1$d%% · Cancel</string>
+    <string name="install_finishing">Finishing installation…</string>
 </resources>

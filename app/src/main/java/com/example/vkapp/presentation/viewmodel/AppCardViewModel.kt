@@ -3,35 +3,29 @@ package com.example.vkapp.presentation.viewmodel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.vkapp.data.install.AppInstallManager
 import com.example.vkapp.domain.model.AppInfo
 import com.example.vkapp.domain.repository.AppRepository
 import com.example.vkapp.presentation.state.AppDetailsUiState
 import com.example.vkapp.presentation.state.InstallState
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableStateFlow
+import javax.inject.Inject
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
 class AppCardViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val repository: AppRepository,
+    private val installManager: AppInstallManager,
 ) : ViewModel() {
-
-    private val _installState = MutableStateFlow<InstallState>(
-        InstallState.NotInstalled
-    )
-    val installState = _installState.asStateFlow()
-
-    private var installJob: Job? = null
 
     private val appId = checkNotNull(savedStateHandle.get<String>("appId"))
 
@@ -51,33 +45,36 @@ class AppCardViewModel @Inject constructor(
             initialValue = AppDetailsUiState.Loading,
         )
 
-    fun onWishListClick(){
-       viewModelScope.launch {
-           repository.toggleWishList(appId)
-       }
-    }
-
-    fun onInstallClick() {
-        if (installJob?.isActive == true) {
-            installJob?.cancel()
-            installJob = null
-            _installState.value = InstallState.NotInstalled
-        } else {
-            _installState.value = InstallState.Installing(0)
-
-            installJob = viewModelScope.launch {
-                installApp()
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val installState: StateFlow<InstallState> = installManager
+        .observeProgress(appId)
+        .flatMapLatest { progress ->
+            if (progress != null) {
+                flowOf<InstallState>(InstallState.Installing(progress))
+            } else {
+                repository.observeAppDetails(appId).map { app ->
+                    if (app?.isInstalled == true) {
+                        InstallState.Installed
+                    } else {
+                        InstallState.NotInstalled
+                    }
+                }
             }
         }
+        .catch { emit(InstallState.NotInstalled) }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = InstallState.NotInstalled,
+        )
+
+    fun onInstallClick() {
+        installManager.onInstallClick(appId)
     }
 
-    private suspend fun installApp() {
-        for (progress in 5..100 step 5) {
-            delay(150)
-            _installState.value = InstallState.Installing(progress)
+    fun onWishListClick() {
+        viewModelScope.launch {
+            repository.toggleWishList(appId)
         }
-
-        _installState.value = InstallState.Installed
-        installJob = null
     }
 }

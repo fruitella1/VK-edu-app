@@ -16,4 +16,8 @@ interface AppRepository {
     suspend fun toggleWishList(id: String)
 
     fun observeWishlist(): Flow<List<AppInfo>>
+
+    fun observeInstalledApps(): Flow<List<AppInfo>>
+
+    suspend fun setInstalled(id: String, isInstalled: Boolean)
 }

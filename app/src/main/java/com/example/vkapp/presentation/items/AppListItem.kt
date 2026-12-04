@@ -1,5 +1,6 @@
 package com.example.vkapp.presentation.items
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -24,48 +25,49 @@ import com.example.vkapp.domain.model.AppInfo
 fun AppListItem(
     onClick: (AppInfo) -> Unit,
     app: AppInfo,
-    rating: Float? = null
+    rating: Float? = null,
+    action: (@Composable () -> Unit)? = null,
 ) {
     ElevatedCard(
         modifier = Modifier.fillMaxWidth(),
-        onClick = { onClick(app) }
+        onClick = { onClick(app) },
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(8.dp),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             AsyncImage(
                 model = app.iconUrl,
                 contentDescription = app.description,
                 modifier = Modifier.size(64.dp),
-                contentScale = ContentScale.Crop
+                contentScale = ContentScale.Crop,
             )
 
             Spacer(modifier = Modifier.width(12.dp))
 
-            Column(Modifier.weight(1f)) {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    app.name,
+                    text = app.name,
                     fontWeight = FontWeight.Medium,
-                    style = MaterialTheme.typography.titleMedium
+                    style = MaterialTheme.typography.titleMedium,
                 )
 
                 Spacer(modifier = Modifier.height(4.dp))
 
                 Text(
-                    app.description,
+                    text = app.description,
                     fontWeight = FontWeight.Light,
-                    style = MaterialTheme.typography.bodySmall
+                    style = MaterialTheme.typography.bodySmall,
                 )
 
                 Spacer(modifier = Modifier.height(2.dp))
 
                 Text(
-                    app.category,
+                    text = app.category,
                     fontWeight = FontWeight.Light,
-                    style = MaterialTheme.typography.bodySmall
+                    style = MaterialTheme.typography.bodySmall,
                 )
 
                 if (rating != null) {
@@ -74,9 +76,19 @@ fun AppListItem(
                     Text(
                         text = "★ $rating",
                         style = MaterialTheme.typography.bodySmall,
-                        fontWeight = FontWeight.Medium
+                        fontWeight = FontWeight.Medium,
                     )
                 }
+            }
+        }
+
+        if (action != null) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 8.dp, end = 8.dp, bottom = 8.dp),
+            ) {
+                action()
             }
         }
     }

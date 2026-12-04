@@ -1,5 +1,6 @@
 package com.example.vkapp.data.local
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
@@ -12,4 +13,6 @@ data class AppEntity(
     val iconUrl: String,
     val category: String,
     val isInWishlist: Boolean = false,
+    @ColumnInfo(defaultValue = "0")
+    val isInstalled: Boolean = false,
 )

@@ -19,4 +19,11 @@
     <string name="uninstall_app">Uninstall %1$s</string>
     <string name="install_in_progress">Installing %1$d%% · Cancel</string>
     <string name="install_finishing">Finishing installation…</string>
+    <string name="screenshot_title">Screenshots</string>
+    <string name="screenshot_open">Open screenshot %1$d</string>
+    <string name="screenshot_count">%1$d of %2$d</string>
+    <string name="screenshot_previous">Previous</string>
+    <string name="screenshot_next">Next</string>
+    <string name="screenshot_close">Close</string>
+    <string name="screenshot_error">Could not load screenshot</string>
 </resources>

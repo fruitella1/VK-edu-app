@@ -6,4 +6,5 @@ data class AppDto(
     val description: String,
     val iconUrl: String,
     val category: String,
+    val screenshots: List<String>? = null,
 )

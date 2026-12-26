@@ -39,6 +39,8 @@ import coil.compose.AsyncImage
 import com.example.vkapp.R
 import com.example.vkapp.domain.model.AppInfo
 import com.example.vkapp.presentation.items.AppListItem
+import com.example.vkapp.presentation.items.ScreenshotGallery
+import com.example.vkapp.presentation.screenshots
 import com.example.vkapp.presentation.state.InstallState
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -55,7 +57,11 @@ fun AppCardScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.about_app)) },
+                title = {
+                    Text(
+                        text = stringResource(R.string.about_app)
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
                         Icon(
@@ -72,7 +78,9 @@ fun AppCardScreen(
                             } else {
                                 Icons.Outlined.FavoriteBorder
                             },
-                            contentDescription = stringResource(R.string.add_to_wishlist),
+                            contentDescription = stringResource(
+                                R.string.add_to_wishlist
+                            ),
                         )
                     }
                 },
@@ -92,6 +100,11 @@ fun AppCardScreen(
                 onInstallClick = onInstallClick,
             )
 
+            ScreenshotGallery(
+                appId = appInfo.id,
+                screenshots = appInfo.screenshots(),
+            )
+
             AppListShowCase(
                 appList = appList,
                 onAppClick = onShowCaseClick,
@@ -106,7 +119,10 @@ fun AppListShowCase(
     onAppClick: (AppInfo) -> Unit = {},
 ) {
     val chunks = appList.chunked(3)
-    val pagerState = rememberPagerState(pageCount = { chunks.size })
+
+    val pagerState = rememberPagerState(
+        pageCount = { chunks.size }
+    )
 
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -136,10 +152,18 @@ fun ShowCaseItem(
     onClick: (AppInfo) -> Unit,
     chunk: List<AppInfo>,
 ) {
-    Column(modifier = Modifier.fillMaxWidth()) {
+    Column(
+        modifier = Modifier.fillMaxWidth()
+    ) {
         chunk.forEach { app ->
-            AppListItem(onClick = onClick, app = app)
-            Spacer(modifier = Modifier.height(8.dp))
+            AppListItem(
+                onClick = onClick,
+                app = app
+            )
+
+            Spacer(
+                modifier = Modifier.height(8.dp)
+            )
         }
     }
 }
@@ -150,8 +174,12 @@ fun AppCard(
     installState: InstallState,
     onInstallClick: () -> Unit,
 ) {
-    ElevatedCard(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(8.dp)) {
+    ElevatedCard(
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(8.dp)
+        ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -163,16 +191,22 @@ fun AppCard(
                     contentScale = ContentScale.Crop,
                 )
 
-                Spacer(modifier = Modifier.width(14.dp))
+                Spacer(
+                    modifier = Modifier.width(14.dp)
+                )
 
-                Column(modifier = Modifier.weight(1f)) {
+                Column(
+                    modifier = Modifier.weight(1f)
+                ) {
                     Text(
                         text = app.name,
                         fontWeight = FontWeight.Medium,
                         style = MaterialTheme.typography.titleMedium,
                     )
 
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(
+                        modifier = Modifier.height(4.dp)
+                    )
 
                     Text(
                         text = app.category,
@@ -182,7 +216,9 @@ fun AppCard(
                 }
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(
+                modifier = Modifier.height(8.dp)
+            )
 
             Text(
                 text = app.description,
@@ -190,14 +226,19 @@ fun AppCard(
                 style = MaterialTheme.typography.bodyMedium,
             )
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(
+                modifier = Modifier.height(12.dp)
+            )
 
             Button(
                 onClick = onInstallClick,
                 modifier = Modifier.fillMaxWidth(),
                 enabled = when (installState) {
                     InstallState.NotInstalled -> true
-                    is InstallState.Installing -> installState.progress < 100
+
+                    is InstallState.Installing ->
+                        installState.progress < 100
+
                     InstallState.Installed -> false
                 },
             ) {
@@ -208,7 +249,9 @@ fun AppCard(
 
                         is InstallState.Installing -> {
                             if (installState.progress == 100) {
-                                stringResource(R.string.install_finishing)
+                                stringResource(
+                                    R.string.install_finishing
+                                )
                             } else {
                                 stringResource(
                                     R.string.install_in_progress,

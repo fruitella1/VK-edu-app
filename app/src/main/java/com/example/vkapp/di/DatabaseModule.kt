@@ -17,15 +17,21 @@ object DatabaseModule {
 
     @Provides
     @Singleton
-    fun provideAppDatabase(@ApplicationContext context: Context): AppDatabase =
+    fun provideAppDatabase(
+        @ApplicationContext context: Context
+    ): AppDatabase =
         Room.databaseBuilder(
             context = context,
             klass = AppDatabase::class.java,
-            name = "app_database",
+            name = "app_database"
         )
-            .addMigrations(AppDatabase.MIGRATION_1_2)
+            .addMigrations(
+                AppDatabase.MIGRATION_1_2,
+                AppDatabase.MIGRATION_2_3
+            )
             .build()
 
     @Provides
-    fun provideAppDao(database: AppDatabase): AppDao = database.appDao()
+    fun provideAppDao(database: AppDatabase): AppDao =
+        database.appDao()
 }

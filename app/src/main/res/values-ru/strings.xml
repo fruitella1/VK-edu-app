@@ -20,4 +20,11 @@
     <string name="uninstall_app">Удалить %1$s</string>
     <string name="install_in_progress">Установка %1$d%% · Отменить</string>
     <string name="install_finishing">Завершение установки…</string>
+    <string name="screenshot_title">Снимки экрана</string>
+    <string name="screenshot_open">Открыть снимок %1$d</string>
+    <string name="screenshot_count">%1$d из %2$d</string>
+    <string name="screenshot_previous">Предыдущий</string>
+    <string name="screenshot_next">Следующий</string>
+    <string name="screenshot_close">Закрыть</string>
+    <string name="screenshot_error">Не удалось загрузить снимок</string>
 </resources>

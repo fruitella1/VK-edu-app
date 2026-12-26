@@ -8,4 +8,5 @@ data class AppInfo(
     val category: String,
     val isInWishList: Boolean = false,
     val isInstalled: Boolean = false,
+    val screenshots: List<String> = emptyList(),
 )

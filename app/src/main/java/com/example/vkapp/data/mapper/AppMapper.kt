@@ -1,7 +1,7 @@
 package com.example.vkapp.data.mapper
 
-import com.example.vkapp.data.local.AppEntity
 import com.example.vkapp.data.dto.AppDto
+import com.example.vkapp.data.local.AppEntity
 import com.example.vkapp.domain.model.AppInfo
 
 fun AppDto.toDomain(): AppInfo {
@@ -12,6 +12,9 @@ fun AppDto.toDomain(): AppInfo {
         iconUrl = iconUrl,
         category = category,
         isInWishList = false,
+        screenshots = screenshots.orEmpty()
+            .filterNotNull()
+            .filter { it.isNotBlank() },
     )
 }
 
@@ -22,6 +25,7 @@ fun AppInfo.toDto(): AppDto {
         description = description,
         iconUrl = iconUrl,
         category = category,
+        screenshots = screenshots,
     )
 }
 
@@ -33,7 +37,8 @@ fun AppEntity.toDomain(): AppInfo {
         iconUrl = iconUrl,
         category = category,
         isInWishList = isInWishlist,
-        isInstalled = this.isInstalled,
+        isInstalled = isInstalled,
+        screenshots = screenshots,
     )
 }
 
@@ -44,7 +49,8 @@ fun AppInfo.toEntity(): AppEntity {
         description = description,
         iconUrl = iconUrl,
         category = category,
-        isInWishlist = this.isInWishList,
-        isInstalled = this.isInstalled,
+        isInWishlist = isInWishList,
+        isInstalled = isInstalled,
+        screenshots = screenshots,
     )
 }

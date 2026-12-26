@@ -23,7 +23,11 @@ class AppRepositoryImpl @Inject constructor(
 
     override suspend fun getApps(): List<AppInfo> {
         val apps = api.getCatalog().map { it.toDomain() }
-        appDao.insertApps(apps.map { it.toEntity() })
+
+        appDao.saveCatalog(
+            apps.map { it.toEntity() }
+        )
+
         return apps
     }
 

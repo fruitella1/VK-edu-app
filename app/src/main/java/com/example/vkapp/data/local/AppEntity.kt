@@ -13,6 +13,10 @@ data class AppEntity(
     val iconUrl: String,
     val category: String,
     val isInWishlist: Boolean = false,
+
     @ColumnInfo(defaultValue = "0")
     val isInstalled: Boolean = false,
+
+    @ColumnInfo(defaultValue = "'[]'")
+    val screenshots: List<String> = emptyList(),
 )
